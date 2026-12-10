@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Créditos - Andrew</title>
-    
+    <title>Control de Créditos - Andru</title>
+
     <!-- Meta tags para PWA en móviles -->
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Mis Créditos">
 
-    <!-- Manifiesto embebido para la instalación (CORREGIDO) -->
+    <!-- Manifiesto embebido -->
     <link rel="manifest" href="data:application/manifest+json;charset=utf-8,{
         %22name%22: %22Control de Créditos%22,
         %22short_name%22: %22Créditos%22,
@@ -36,108 +36,227 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen pb-12">
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-20">
 
     <!-- Header -->
-    <header class="bg-indigo-600 text-white p-5 shadow-md">
-        <div class="max-w-md mx-auto flex justify-between items-center">
+    <header class="bg-indigo-600 text-white p-5 shadow-md sticky top-0 z-30">
+        <div class="max-w-xl mx-auto flex justify-between items-center gap-2">
             <div>
-                <h1 class="text-xl font-bold"><i class="fa-solid fa-wallet mr-2"></i> Mis Créditos</h1>
-                <p class="text-xs text-indigo-200">Control de pagos y alertas</p>
+                <h1 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-wallet"></i> Mis Créditos
+                </h1>
+                <p class="text-xs text-indigo-200">Bancos, tarjetas, acuerdos personales y PSE</p>
             </div>
             <div class="flex items-center gap-2">
-                <!-- Botón de Instalación Rápida -->
-                <button id="btnInstalar" onclick="instalarApp()" class="hidden bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-2 rounded-xl text-sm font-medium transition items-center gap-1">
+                <button id="btnInstalar" onclick="instalarApp()" class="hidden bg-indigo-800 hover:bg-indigo-900 text-white px-3 py-2 rounded-xl text-xs font-semibold transition items-center gap-1 cursor-pointer">
                     <i class="fa-solid fa-download"></i> Instalar
                 </button>
-                <button onclick="abrirModal()" class="bg-indigo-500 hover:bg-indigo-400 text-white px-3.5 py-2 rounded-xl text-sm font-medium shadow transition flex items-center gap-1">
+                <button onclick="abrirModal()" class="bg-indigo-500 hover:bg-indigo-400 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow transition flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-plus"></i> Nuevo
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Resumen -->
-    <main class="max-w-md mx-auto p-4 space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-                <p class="text-xs text-slate-400 font-medium uppercase">Total Mes</p>
-                <p id="totalMes" class="text-lg font-bold text-slate-700">$0</p>
+    <!-- Toast de notificación -->
+    <div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 hidden transition">
+        Copiado al portapapeles
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-xl mx-auto p-4 space-y-4">
+
+        <!-- Resumen de KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100">
+                <p class="text-[11px] text-slate-400 font-semibold uppercase">Cuotas Mes</p>
+                <p id="totalMes" class="text-base font-bold text-slate-800 mt-0.5">$0</p>
+                <p id="totalFaltanteMes" class="text-[11px] text-amber-600 font-medium mt-0.5">Por pagar: $0</p>
             </div>
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-                <p class="text-xs text-slate-400 font-medium uppercase">Pendientes</p>
-                <p id="totalPendientes" class="text-lg font-bold text-indigo-600">0</p>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100">
+                <p class="text-[11px] text-slate-400 font-semibold uppercase">Pendientes</p>
+                <p id="totalPendientes" class="text-base font-bold text-indigo-600 mt-0.5">0</p>
+                <p id="totalPagadosTexto" class="text-[11px] text-emerald-600 font-medium mt-0.5">Pagados: 0</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 col-span-2 sm:col-span-2">
+                <p class="text-[11px] text-slate-400 font-semibold uppercase">Deuda Total Activa</p>
+                <p id="totalDeuda" class="text-base font-bold text-rose-600 mt-0.5">$0</p>
+                <p id="resumenAvance" class="text-[11px] text-slate-500 mt-0.5">Sin datos de avance</p>
+            </div>
+        </div>
+
+        <!-- Desglose rápido por tipo de crédito -->
+        <div id="resumenTipos" class="grid grid-cols-3 gap-2.5 text-xs"></div>
+
+        <!-- Barra de Búsqueda, Filtros y Acciones Rápidas -->
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+            <div class="flex flex-col sm:flex-row gap-2">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-3"></i>
+                    <input type="text" id="buscarTexto" oninput="renderizarApp()" placeholder="Buscar por nombre, No. crédito o nota..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:border-indigo-500">
+                </div>
+                <select id="ordenarPor" onchange="renderizarApp()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 focus:outline-none focus:border-indigo-500">
+                    <option value="dia">Orden: Día de pago</option>
+                    <option value="cuotaDesc">Orden: Mayor cuota</option>
+                    <option value="deudaDesc">Orden: Mayor deuda</option>
+                    <option value="nombre">Orden: Nombre (A-Z)</option>
+                </select>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <button onclick="setFiltro('todos')" id="filtro-todos" class="filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white cursor-pointer">Todos</button>
+                    <button onclick="setFiltro('pendientes')" id="filtro-pendientes" class="filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Pendientes</button>
+                    <button onclick="setFiltro('urgentes')" id="filtro-urgentes" class="filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Urgentes</button>
+                    <button onclick="setFiltro('pagados')" id="filtro-pagados" class="filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Pagados</button>
+                    <button onclick="setFiltro('bancario')" id="filtro-bancario" class="filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Bancario</button>
+                    <button onclick="setFiltro('tarjeta')" id="filtro-tarjeta" class="filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Tarjeta</button>
+                    <button onclick="setFiltro('persona')" id="filtro-persona" class="filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">A persona</button>
+                    <button onclick="setFiltro('revisar')" id="filtro-revisar" class="filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">Por completar</button>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs">
+                    <button onclick="reiniciarMesPagos()" title="Desmarcar todos los pagos para el nuevo mes" class="text-slate-500 hover:text-indigo-600 px-2 py-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer">
+                        <i class="fa-solid fa-rotate"></i> Nuevo mes
+                    </button>
+                    <button onclick="exportarJSON()" title="Descargar respaldo" class="text-slate-500 hover:text-emerald-600 px-2 py-1 rounded-lg hover:bg-emerald-50 transition cursor-pointer">
+                        <i class="fa-solid fa-file-export"></i> Respaldo
+                    </button>
+                    <label title="Importar respaldo JSON" class="text-slate-500 hover:text-amber-600 px-2 py-1 rounded-lg hover:bg-amber-50 transition cursor-pointer">
+                        <i class="fa-solid fa-file-import"></i> Importar
+                        <input type="file" accept=".json" onchange="importarJSON(event)" class="hidden">
+                    </label>
+                </div>
             </div>
         </div>
 
         <!-- Lista de Créditos -->
-        <div id="listaCreditos" class="space-y-3">
-            <!-- Se inyecta dinámicamente -->
-        </div>
+        <div id="listaCreditos" class="space-y-3"></div>
     </main>
 
-    <!-- Modal para Agregar Crédito -->
+    <!-- Modal Agregar / Editar Crédito -->
     <div id="modalCredito" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
-        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl p-6 shadow-xl max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-4">
                 <h2 id="modalTitulo" class="text-lg font-bold text-slate-800">Agregar Crédito</h2>
-                <button onclick="cerrarModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+                <button onclick="cerrarModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold leading-none cursor-pointer">&times;</button>
             </div>
-            
-            <form id="formCredito" onsubmit="guardarCredito(event)" class="space-y-4">
+
+            <form id="formCredito" onsubmit="guardarCredito(event)" class="space-y-3.5">
                 <input type="hidden" id="creditoId">
-                
+
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nombre del Crédito / Entidad</label>
-                    <input type="text" id="nombre" required placeholder="Ej. Préstamo Banco X" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tipo de Crédito</label>
+                    <select id="tipoCredito" onchange="actualizarPlaceholdersPorTipo()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="bancario">Crédito bancario</option>
+                        <option value="tarjeta">Tarjeta de crédito</option>
+                        <option value="persona">Crédito a persona / familiar</option>
+                    </select>
                 </div>
-                
+
                 <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">No. de Crédito (Opcional)</label>
-                    <input type="text" id="numCredito" placeholder="Ej. 4589-XXX" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    <label id="labelNombre" class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nombre del Crédito / Entidad</label>
+                    <input type="text" id="nombre" required placeholder="Ej. Crédito Móvil o Préstamo con mi papá" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <div>
+                    <label id="labelNumCredito" class="block text-xs font-semibold text-slate-500 uppercase mb-1">No. de Crédito / Referencia (Opcional)</label>
+                    <input type="text" id="numCredito" placeholder="Ej. 5901016200680382 (opcional si es a persona)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Valor Cuota ($)</label>
-                        <input type="number" id="valor" required placeholder="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                        <input type="number" id="valor" min="0" required placeholder="Ej. 1100000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Día de Pago (1-31)</label>
                         <input type="number" id="diaPago" min="1" max="31" required placeholder="Ej. 15" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
-                
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Monto Total Deuda ($) (Opcional)</label>
-                    <input type="number" id="montoTotal" placeholder="Ej. 5000000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Monto Total Deuda ($)</label>
+                        <input type="number" id="montoTotal" min="0" placeholder="Ej. 5500000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Valor Inicial Crédito ($)</label>
+                        <input type="number" id="valorInicial" min="0" placeholder="Opcional" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cuota Actual</label>
-                        <input type="number" id="cuotaActual" placeholder="Ej. 5" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cuota Actual / Pagadas</label>
+                        <input type="number" id="cuotaActual" min="0" placeholder="Ej. 3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cuotas Totales</label>
-                        <input type="number" id="cuotasTotales" placeholder="Ej. 24" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                        <input type="number" id="cuotasTotales" min="1" placeholder="Ej. 12" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Link de Pago / PSE (Opcional)</label>
+                    <input type="text" id="linkPago" placeholder="Ej. https://www.pse.com.co/... o link de Nequi/banco" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+
                 <div>
                     <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Notas / Referencia (Opcional)</label>
-                    <input type="text" id="notas" placeholder="Ej. Link PSE o No. obligación" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="notas" placeholder="Ej. Acuerdo familiar, Nequi, convenio, etc." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
                 </div>
-                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 rounded-xl shadow transition mt-2">
+
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl shadow transition mt-2 cursor-pointer">
                     Guardar Crédito
                 </button>
             </form>
         </div>
     </div>
 
+    <!-- Modal Abono Extra -->
+    <div id="modalAbono" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-base">Registrar Abono a Deuda</h3>
+                <button onclick="cerrarModalAbono()" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <p id="abonoCreditoNombre" class="text-xs text-slate-500 font-medium"></p>
+            <input type="hidden" id="abonoCreditoId">
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Monto del Abono ($)</label>
+                <input type="number" id="montoAbono" min="1" placeholder="Ej. 696000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+            </div>
+            <button onclick="aplicarAbono()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer">
+                Descontar de Deuda Total
+            </button>
+        </div>
+    </div>
+
     <!-- Lógica de la App -->
     <script>
+        const STORAGE_KEY = 'mis_creditos_v4';
+        let filtroActual = 'todos';
         let deferredPrompt;
         const btnInstalar = document.getElementById('btnInstalar');
+
+        const CONFIG_TIPOS = {
+            bancario: {
+                label: 'Bancario',
+                badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+                icon: 'fa-building-columns'
+            },
+            tarjeta: {
+                label: 'Tarjeta de crédito',
+                badgeClass: 'bg-purple-50 text-purple-700 border-purple-200',
+                icon: 'fa-credit-card'
+            },
+            persona: {
+                label: 'A persona',
+                badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
+                icon: 'fa-user-group'
+            }
+        };
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -158,34 +277,175 @@
             }
         }
 
-        let creditos = JSON.parse(localStorage.getItem('mis_creditos')) || [];
+        function actualizarPlaceholdersPorTipo() {
+            const tipo = document.getElementById('tipoCredito').value;
+            const labelNombre = document.getElementById('labelNombre');
+            const inputNombre = document.getElementById('nombre');
+            const inputNum = document.getElementById('numCredito');
+
+            if (tipo === 'persona') {
+                labelNombre.innerText = 'Persona o Familiar / Concepto';
+                inputNombre.placeholder = 'Ej. Préstamo con mi papá';
+                inputNum.placeholder = 'Opcional (Ej. Nequi o acuerdo verbal)';
+            } else if (tipo === 'tarjeta') {
+                labelNombre.innerText = 'Tarjeta de Crédito / Banco';
+                inputNombre.placeholder = 'Ej. Tarjeta Visa / Mastercard';
+                inputNum.placeholder = 'Últimos 4 dígitos o referencia (Opcional)';
+            } else {
+                labelNombre.innerText = 'Nombre del Crédito / Entidad';
+                inputNombre.placeholder = 'Ej. Crédito Móvil o Libre Inversión';
+                inputNum.placeholder = 'Ej. 5901016200680382';
+            }
+        }
+
+        function mostrarToast(texto) {
+            const el = document.getElementById('toastMsg');
+            el.innerText = texto;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 2200);
+        }
+
+        function normalizarURL(url) {
+            const limpia = (url || '').trim();
+            if (!limpia) return '';
+            if (/^https?:\/\//i.test(limpia)) return limpia;
+            return `https://${limpia}`;
+        }
+
+        function copiarTexto(texto, mensaje = 'Copiado al portapapeles') {
+            if (!texto) return;
+            navigator.clipboard.writeText(texto).then(() => mostrarToast(mensaje)).catch(() => {
+                const temp = document.createElement('textarea');
+                temp.value = texto;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+                mostrarToast(mensaje);
+            });
+        }
+
+        const creditosIniciales = [
+            {
+                id: 1733850001001,
+                tipo: "bancario",
+                nombre: "Crédito Móvil",
+                numCredito: "5901016200680382",
+                valor: 705000,
+                montoTotal: 22019019,
+                valorInicial: 22019019,
+                diaPago: 20,
+                cuotaActual: "",
+                cuotasTotales: "",
+                linkPago: "",
+                notas: "Seguro Vida Deudores · Último abono: $696.000 (20 nov 2026) · Confirmar día pago",
+                pagado: false,
+                historialPagos: []
+            },
+            {
+                id: 1733850001002,
+                tipo: "bancario",
+                nombre: "Crédito de lina",
+                numCredito: "5901195500765521",
+                valor: 309554,
+                montoTotal: 1436393,
+                valorInicial: 1436393,
+                diaPago: 4,
+                cuotaActual: "",
+                cuotasTotales: "",
+                linkPago: "",
+                notas: "Seguro Vida Deudores · Último pago: $317.000 (04 dic 2026) · Confirmar día pago",
+                pagado: false,
+                historialPagos: []
+            },
+            {
+                id: 1733850001003,
+                tipo: "bancario",
+                nombre: "Compra Cartera casa",
+                numCredito: "5901378900271957",
+                valor: 0,
+                montoTotal: 10176131,
+                valorInicial: 10176131,
+                diaPago: 30,
+                cuotaActual: "",
+                cuotasTotales: "",
+                linkPago: "",
+                notas: "Seguro Vida Deudores · Último abono: $320.000 (30 nov 2026) · Falta cuota y día pago",
+                pagado: false,
+                historialPagos: []
+            },
+            {
+                id: 1733850001004,
+                tipo: "bancario",
+                nombre: "Crédito de Consumo • 0378",
+                numCredito: "207410250378",
+                valor: 0,
+                montoTotal: 13165334,
+                valorInicial: 17000000,
+                diaPago: 15,
+                cuotaActual: "25",
+                cuotasTotales: "72",
+                linkPago: "",
+                notas: "Saldo total en app: $13.097.929,17 · Falta confirmar valor cuota y día pago",
+                pagado: false,
+                historialPagos: []
+            }
+        ];
+
+        let creditos = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!Array.isArray(creditos)) {
+            creditos = creditosIniciales;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(creditos));
+        }
 
         function guardarEnLocalStorage() {
-            localStorage.setItem('mis_creditos', JSON.stringify(creditos));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(creditos));
+            renderizarApp();
+        }
+
+        function setFiltro(filtro) {
+            filtroActual = filtro;
+            document.querySelectorAll('.filtro-btn').forEach(btn => {
+                btn.className = "filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer";
+            });
+            const activo = document.getElementById(`filtro-${filtro}`);
+            if (activo) {
+                activo.className = "filtro-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white cursor-pointer";
+            }
             renderizarApp();
         }
 
         function abrirModal(id = null) {
             document.getElementById('modalCredito').classList.remove('hidden');
             document.getElementById('modalCredito').classList.add('flex');
-            
+
             if (id !== null) {
                 document.getElementById('modalTitulo').innerText = 'Editar Crédito';
                 const cred = creditos.find(c => c.id === id);
-                document.getElementById('creditoId').value = cred.id;
-                document.getElementById('nombre').value = cred.nombre;
-                document.getElementById('numCredito').value = cred.numCredito || ''; 
-                document.getElementById('valor').value = cred.valor;
-                document.getElementById('montoTotal').value = cred.montoTotal || ''; 
-                document.getElementById('diaPago').value = cred.diaPago;
-                document.getElementById('cuotaActual').value = cred.cuotaActual;
-                document.getElementById('cuotasTotales').value = cred.cuotasTotales;
-                document.getElementById('notas').value = cred.notas;
+                if (cred) {
+                    document.getElementById('creditoId').value = cred.id;
+                    document.getElementById('tipoCredito').value = cred.tipo || 'bancario';
+                    document.getElementById('nombre').value = cred.nombre || '';
+                    document.getElementById('numCredito').value = cred.numCredito || '';
+                    document.getElementById('valor').value = cred.valor ?? 0;
+                    document.getElementById('montoTotal').value = cred.montoTotal ?? '';
+                    document.getElementById('valorInicial').value = cred.valorInicial ?? '';
+                    document.getElementById('diaPago').value = cred.diaPago || '';
+                    document.getElementById('cuotaActual').value = cred.cuotaActual || '';
+                    document.getElementById('cuotasTotales').value = cred.cuotasTotales || '';
+                    document.getElementById('linkPago').value = cred.linkPago || '';
+                    document.getElementById('notas').value = cred.notas || '';
+                }
             } else {
                 document.getElementById('modalTitulo').innerText = 'Agregar Crédito';
                 document.getElementById('formCredito').reset();
                 document.getElementById('creditoId').value = '';
+                document.getElementById('tipoCredito').value = 'bancario';
             }
+            actualizarPlaceholdersPorTipo();
         }
 
         function cerrarModal() {
@@ -196,23 +456,33 @@
         function guardarCredito(e) {
             e.preventDefault();
             const id = document.getElementById('creditoId').value;
+            const montoTotalVal = document.getElementById('montoTotal').value ? Number(document.getElementById('montoTotal').value) : 0;
+            const valorInicialVal = document.getElementById('valorInicial').value ? Number(document.getElementById('valorInicial').value) : montoTotalVal;
+
             const nuevoCredito = {
                 id: id ? Number(id) : Date.now(),
-                nombre: document.getElementById('nombre').value,
-                numCredito: document.getElementById('numCredito').value,
-                valor: Number(document.getElementById('valor').value),
-                montoTotal: Number(document.getElementById('montoTotal').value) || 0,
+                tipo: document.getElementById('tipoCredito').value || 'bancario',
+                nombre: document.getElementById('nombre').value.trim(),
+                numCredito: document.getElementById('numCredito').value.trim(),
+                valor: Number(document.getElementById('valor').value) || 0,
+                montoTotal: montoTotalVal,
+                valorInicial: valorInicialVal,
                 diaPago: Number(document.getElementById('diaPago').value),
                 cuotaActual: document.getElementById('cuotaActual').value,
                 cuotasTotales: document.getElementById('cuotasTotales').value,
-                notas: document.getElementById('notas').value,
-                pagado: false
+                linkPago: normalizarURL(document.getElementById('linkPago').value),
+                notas: document.getElementById('notas').value.trim(),
+                pagado: false,
+                historialPagos: []
             };
 
             if (id) {
                 const index = creditos.findIndex(c => c.id === Number(id));
-                nuevoCredito.pagado = creditos[index].pagado;
-                creditos[index] = nuevoCredito;
+                if (index !== -1) {
+                    nuevoCredito.pagado = creditos[index].pagado;
+                    nuevoCredito.historialPagos = creditos[index].historialPagos || [];
+                    creditos[index] = nuevoCredito;
+                }
             } else {
                 creditos.push(nuevoCredito);
             }
@@ -230,112 +500,368 @@
 
         function togglePagado(id) {
             const cred = creditos.find(c => c.id === id);
+            if (!cred) return;
             cred.pagado = !cred.pagado;
+            if (!Array.isArray(cred.historialPagos)) cred.historialPagos = [];
+
+            if (cred.pagado) {
+                const fechaStr = new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+                cred.historialPagos.unshift({
+                    fecha: fechaStr,
+                    monto: cred.valor || 0
+                });
+                if (cred.cuotaActual && (!cred.cuotasTotales || Number(cred.cuotaActual) < Number(cred.cuotasTotales))) {
+                    cred.cuotaActual = String(Number(cred.cuotaActual) + 1);
+                }
+                if (cred.montoTotal > 0 && cred.valor > 0) {
+                    cred.montoTotal = Math.max(0, cred.montoTotal - cred.valor);
+                }
+            } else if (cred.historialPagos.length > 0) {
+                const ultimo = cred.historialPagos.shift();
+                if (cred.cuotaActual && Number(cred.cuotaActual) > 1) {
+                    cred.cuotaActual = String(Number(cred.cuotaActual) - 1);
+                }
+                if (ultimo && ultimo.monto > 0) {
+                    cred.montoTotal = (cred.montoTotal || 0) + ultimo.monto;
+                }
+            }
+
             guardarEnLocalStorage();
+        }
+
+        function abrirModalAbono(id) {
+            const cred = creditos.find(c => c.id === id);
+            if (!cred) return;
+            document.getElementById('abonoCreditoId').value = cred.id;
+            document.getElementById('abonoCreditoNombre').innerText = `${cred.nombre} · Deuda actual: $${Number(cred.montoTotal || 0).toLocaleString('es-CO')}`;
+            document.getElementById('montoAbono').value = '';
+            document.getElementById('modalAbono').classList.remove('hidden');
+            document.getElementById('modalAbono').classList.add('flex');
+        }
+
+        function cerrarModalAbono() {
+            document.getElementById('modalAbono').classList.remove('flex');
+            document.getElementById('modalAbono').classList.add('hidden');
+        }
+
+        function aplicarAbono() {
+            const id = Number(document.getElementById('abonoCreditoId').value);
+            const abono = Number(document.getElementById('montoAbono').value);
+            if (!abono || abono <= 0) return;
+
+            const cred = creditos.find(c => c.id === id);
+            if (cred) {
+                cred.montoTotal = Math.max(0, (Number(cred.montoTotal) || 0) - abono);
+                if (!Array.isArray(cred.historialPagos)) cred.historialPagos = [];
+                const fechaStr = new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+                cred.historialPagos.unshift({ fecha: `${fechaStr} (Abono)`, monto: abono });
+                guardarEnLocalStorage();
+            }
+            cerrarModalAbono();
+        }
+
+        function reiniciarMesPagos() {
+            if (confirm('¿Desmarcar todos los créditos como pendientes para el nuevo mes?')) {
+                creditos.forEach(c => c.pagado = false);
+                guardarEnLocalStorage();
+            }
+        }
+
+        function exportarJSON() {
+            const blob = new Blob([JSON.stringify(creditos, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `respaldo-creditos-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importarJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data)) {
+                        creditos = data;
+                        guardarEnLocalStorage();
+                        alert('Respaldo importado correctamente.');
+                    } else {
+                        alert('El archivo no tiene un formato válido.');
+                    }
+                } catch {
+                    alert('No se pudo leer el archivo JSON.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
         }
 
         function calcularDiasRestantes(diaPago) {
             const hoy = new Date();
-            const anio = hoy.getFullYear();
-            const mes = hoy.getMonth();
-            
-            let fechaVencimiento = new Date(anio, mes, diaPago);
-            if (hoy > fechaVencimiento) {
-                fechaVencimiento = new Date(anio, mes + 1, diaPago);
+            const hoyInicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+            let fechaVencimiento = new Date(hoy.getFullYear(), hoy.getMonth(), diaPago);
+
+            if (hoyInicio > fechaVencimiento) {
+                fechaVencimiento = new Date(hoy.getFullYear(), hoy.getMonth() + 1, diaPago);
             }
-            
-            const diferenciaTiempo = fechaVencimiento - hoy;
-            return Math.ceil(diferenciaTiempo / (1000 * 60 * 60 * 24));
+
+            const diffMs = fechaVencimiento - hoyInicio;
+            return Math.round(diffMs / (1000 * 60 * 60 * 24));
         }
 
-        function renderizarApps() {
-            renderizarApp();
+        function necesitaCompletar(c) {
+            return Number(c.valor || 0) <= 0 || /falta|confirmar/i.test(c.notas || '');
+        }
+
+        function copiarResumenCredito(id) {
+            const c = creditos.find(item => item.id === id);
+            if (!c) return;
+            const tipoInfo = CONFIG_TIPOS[c.tipo || 'bancario'] || CONFIG_TIPOS.bancario;
+            const faltanCuotas = (c.cuotaActual && c.cuotasTotales)
+                ? Math.max(0, Number(c.cuotasTotales) - Number(c.cuotaActual))
+                : null;
+            const lineas = [
+                `*${c.nombre}* (${tipoInfo.label})`,
+                c.numCredito ? `No. Crédito: ${c.numCredito}` : null,
+                `Cuota: $${Number(c.valor || 0).toLocaleString('es-CO')} (Día ${c.diaPago || '-'})`,
+                (c.cuotaActual || c.cuotasTotales) ? `Cuotas: ${c.cuotaActual || '-'} de ${c.cuotasTotales || '-'}${faltanCuotas !== null ? ` (Faltan ${faltanCuotas})` : ''}` : null,
+                c.montoTotal ? `Deuda actual: $${Number(c.montoTotal).toLocaleString('es-CO')}` : null,
+                c.linkPago ? `Link de pago: ${c.linkPago}` : null
+            ].filter(Boolean);
+            copiarTexto(lineas.join('\n'), 'Resumen copiado');
         }
 
         function renderizarApp() {
             const contenedor = document.getElementById('listaCreditos');
+            const resumenTiposEl = document.getElementById('resumenTipos');
             contenedor.innerHTML = '';
-            
-            let totalMes = 0;
-            let pendientesCount = 0;
 
-            if (creditos.length === 0) {
+            let totalMes = 0;
+            let totalFaltanteMes = 0;
+            let totalDeuda = 0;
+            let totalInicialSum = 0;
+            let pendientesCount = 0;
+            let pagadosCount = 0;
+
+            const porTipo = {
+                bancario: { cuota: 0, deuda: 0, count: 0 },
+                tarjeta: { cuota: 0, deuda: 0, count: 0 },
+                persona: { cuota: 0, deuda: 0, count: 0 }
+            };
+
+            creditos.forEach(c => {
+                const tipoKey = CONFIG_TIPOS[c.tipo] ? c.tipo : 'bancario';
+                const cuota = Number(c.valor || 0);
+                const deuda = Number(c.montoTotal || 0);
+                const inicial = Number(c.valorInicial || deuda || 0);
+
+                totalMes += cuota;
+                totalDeuda += deuda;
+                totalInicialSum += inicial;
+
+                porTipo[tipoKey].cuota += cuota;
+                porTipo[tipoKey].deuda += deuda;
+                porTipo[tipoKey].count += 1;
+
+                if (c.pagado) {
+                    pagadosCount++;
+                } else {
+                    pendientesCount++;
+                    totalFaltanteMes += cuota;
+                }
+            });
+
+            resumenTiposEl.innerHTML = ['bancario', 'tarjeta', 'persona'].map(key => {
+                const info = CONFIG_TIPOS[key];
+                const data = porTipo[key];
+                return `
+                    <button onclick="setFiltro('${key}')" class="bg-white p-2.5 rounded-xl border border-slate-100 shadow-sm text-left hover:border-indigo-200 transition cursor-pointer">
+                        <div class="flex items-center justify-between text-slate-500">
+                            <span class="font-semibold truncate"><i class="fa-solid ${info.icon} mr-1"></i>${info.label}</span>
+                            <span class="text-[11px] font-bold text-slate-400">${data.count}</span>
+                        </div>
+                        <p class="font-bold text-slate-800 mt-1">$${data.cuota.toLocaleString('es-CO')}<span class="text-[10px] font-normal text-slate-400">/mes</span></p>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('totalMes').innerText = `$${totalMes.toLocaleString('es-CO')}`;
+            document.getElementById('totalFaltanteMes').innerText = `Por pagar: $${totalFaltanteMes.toLocaleString('es-CO')}`;
+            document.getElementById('totalPendientes').innerText = pendientesCount;
+            document.getElementById('totalPagadosTexto').innerText = `Pagados: ${pagadosCount}`;
+            document.getElementById('totalDeuda').innerText = `$${totalDeuda.toLocaleString('es-CO')}`;
+
+            if (totalInicialSum > 0) {
+                const abonadoTotal = Math.max(0, totalInicialSum - totalDeuda);
+                const pct = Math.min(100, Math.round((abonadoTotal / totalInicialSum) * 100));
+                document.getElementById('resumenAvance').innerText = `Abonado aprox: $${abonadoTotal.toLocaleString('es-CO')} (${pct}%)`;
+            } else {
+                document.getElementById('resumenAvance').innerText = `${creditos.length} crédito(s) registrado(s)`;
+            }
+
+            const textoBusqueda = (document.getElementById('buscarTexto').value || '').toLowerCase().trim();
+            const orden = document.getElementById('ordenarPor').value;
+
+            let filtrados = creditos.filter(c => {
+                const tipoKey = CONFIG_TIPOS[c.tipo] ? c.tipo : 'bancario';
+                const dias = calcularDiasRestantes(Number(c.diaPago || 1));
+                const cumpleFiltro =
+                    filtroActual === 'todos' ||
+                    (filtroActual === 'pendientes' && !c.pagado) ||
+                    (filtroActual === 'pagados' && c.pagado) ||
+                    (filtroActual === 'urgentes' && !c.pagado && dias <= 4) ||
+                    (filtroActual === 'bancario' && tipoKey === 'bancario') ||
+                    (filtroActual === 'tarjeta' && tipoKey === 'tarjeta') ||
+                    (filtroActual === 'persona' && tipoKey === 'persona') ||
+                    (filtroActual === 'revisar' && necesitaCompletar(c));
+
+                if (!cumpleFiltro) return false;
+                if (!textoBusqueda) return true;
+
+                return (
+                    (c.nombre || '').toLowerCase().includes(textoBusqueda) ||
+                    (c.numCredito || '').toLowerCase().includes(textoBusqueda) ||
+                    (c.notas || '').toLowerCase().includes(textoBusqueda) ||
+                    CONFIG_TIPOS[tipoKey].label.toLowerCase().includes(textoBusqueda)
+                );
+            });
+
+            filtrados.sort((a, b) => {
+                if (orden === 'cuotaDesc') return Number(b.valor || 0) - Number(a.valor || 0);
+                if (orden === 'deudaDesc') return Number(b.montoTotal || 0) - Number(a.montoTotal || 0);
+                if (orden === 'nombre') return (a.nombre || '').localeCompare(b.nombre || '', 'es');
+                return calcularDiasRestantes(Number(a.diaPago || 1)) - calcularDiasRestantes(Number(b.diaPago || 1));
+            });
+
+            if (filtrados.length === 0) {
                 contenedor.innerHTML = `
-                    <div class="text-center py-12 bg-white rounded-2xl border border-slate-100 p-6">
+                    <div class="text-center py-10 bg-white rounded-2xl border border-slate-100 p-6">
                         <i class="fa-solid fa-receipt text-slate-300 text-4xl mb-2"></i>
-                        <p class="text-slate-500 font-medium">No tienes créditos agregados</p>
-                        <p class="text-xs text-slate-400 mt-1">Toca el botón "Nuevo" para registrar el primero.</p>
+                        <p class="text-slate-500 font-medium text-sm">No hay créditos que coincidan</p>
+                        <p class="text-xs text-slate-400 mt-1">Cambia el filtro o toca "+ Nuevo" para agregar uno.</p>
                     </div>
                 `;
-                document.getElementById('totalMes').innerText = '$0';
-                document.getElementById('totalPendientes').innerText = '0';
                 return;
             }
 
-            creditos.forEach(c => {
-                totalMes += c.valor;
-                if (!c.pagado) pendientesCount++;
+            filtrados.forEach(c => {
+                const tipoKey = CONFIG_TIPOS[c.tipo] ? c.tipo : 'bancario';
+                const tipoInfo = CONFIG_TIPOS[tipoKey];
+                const dias = calcularDiasRestantes(Number(c.diaPago || 1));
+                const deuda = Number(c.montoTotal || 0);
+                const inicial = Number(c.valorInicial || deuda || 0);
+                const pctDeuda = inicial > 0 ? Math.max(0, Math.min(100, Math.round(((inicial - deuda) / inicial) * 100))) : 0;
+                const urlPago = normalizarURL(c.linkPago);
 
-                const dias = calcularDiasRestantes(c.diaPago);
-                
+                const faltanCuotas = (c.cuotaActual && c.cuotasTotales)
+                    ? Math.max(0, Number(c.cuotasTotales) - Number(c.cuotaActual))
+                    : null;
+
                 let alertaClase = "bg-emerald-50 text-emerald-700 border-emerald-100";
                 let textoAlerta = `Faltan ${dias} días`;
                 let iconoAlerta = "fa-circle-check text-emerald-500";
 
                 if (c.pagado) {
-                    alertaClase = "bg-slate-100 text-slate-500 border-slate-200 opacity-60";
+                    alertaClase = "bg-slate-100 text-slate-500 border-slate-200 opacity-75";
                     textoAlerta = "Cuota Pagada";
                     iconoAlerta = "fa-check-double text-slate-400";
                 } else if (dias <= 0) {
-                    alertaClase = "bg-rose-50 text-rose-700 border-rose-200 animate-pulse";
-                    textoAlerta = dias === 0 ? "¡Vence hoy!" : `¡Vencido hace ${Math.abs(dias)} días!`;
+                    alertaClase = "bg-rose-50 text-rose-700 border-rose-200";
+                    textoAlerta = dias === 0 ? "¡Vence hoy!" : `Día ${c.diaPago} · Próx. en ${dias}d`;
                     iconoAlerta = "fa-triangle-exclamation text-rose-500";
                 } else if (dias <= 4) {
                     alertaClase = "bg-amber-50 text-amber-700 border-amber-200";
-                    textoAlerta = `Próximo a vencer (${dias} días)`;
+                    textoAlerta = `Próximo (${dias} días)`;
                     iconoAlerta = "fa-clock text-amber-500";
                 }
 
+                const badgeCompletar = necesitaCompletar(c)
+                    ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1"><i class="fa-solid fa-pen-to-square"></i> Revisar datos</span>`
+                    : '';
+
+                const ultimoPago = Array.isArray(c.historialPagos) && c.historialPagos.length > 0
+                    ? `<p class="text-[11px] text-emerald-700 mt-1"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Último registro: ${c.historialPagos[0].fecha} ($${Number(c.historialPagos[0].monto || 0).toLocaleString('es-CO')})</p>`
+                    : '';
+
+                const botonPagoHTML = urlPago
+                    ? `<a href="${urlPago}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+                           <i class="fa-solid fa-arrow-up-right-from-square"></i> Pagar ahora
+                       </a>`
+                    : (tipoKey !== 'persona'
+                        ? `<a href="https://www.pse.com.co/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-xl transition">
+                               <i class="fa-solid fa-building-columns"></i> Ir a PSE
+                           </a>`
+                        : '');
+
                 const cardHTML = `
                     <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 transition space-y-3">
-                        <div class="flex justify-between items-start">
+                        <div class="flex justify-between items-start gap-2">
                             <div>
-                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${alertaClase} inline-flex items-center gap-1.5 mb-1">
-                                    <i class="fa-solid ${iconoAlerta}"></i> ${textoAlerta}
-                                </span>
-                                <h3 class="font-bold text-slate-800 text-base">${c.nombre}</h3>
-                                ${c.numCredito ? `<p class="text-xs text-indigo-600 font-medium mt-0.5"><i class="fa-solid fa-hashtag mr-1"></i>Crédito No: ${c.numCredito}</p>` : ''}
+                                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${tipoInfo.badgeClass} inline-flex items-center gap-1">
+                                        <i class="fa-solid ${tipoInfo.icon}"></i> ${tipoInfo.label}
+                                    </span>
+                                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${alertaClase} inline-flex items-center gap-1">
+                                        <i class="fa-solid ${iconoAlerta}"></i> ${textoAlerta}
+                                    </span>
+                                    ${badgeCompletar}
+                                </div>
+                                <h3 class="font-bold text-slate-800 text-base">${c.nombre || ''}</h3>
+                                ${c.numCredito ? `
+                                <p class="text-xs text-indigo-600 font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                    <span><i class="fa-solid fa-hashtag mr-1"></i>No. Crédito: ${c.numCredito}</span>
+                                    <button onclick="copiarTexto('${c.numCredito}', 'Número de crédito copiado')" title="Copiar número" class="text-slate-400 hover:text-indigo-600 cursor-pointer"><i class="fa-regular fa-copy"></i></button>
+                                </p>` : ''}
                                 ${c.notas ? `<p class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-note-sticky mr-1"></i>${c.notas}</p>` : ''}
+                                ${ultimoPago}
                             </div>
-                            <div class="text-right">
-                                <p class="text-base font-bold text-slate-800">$${c.valor.toLocaleString()}</p>
-                                <p class="text-xs text-slate-400">Paga el día ${c.diaPago}</p>
+                            <div class="text-right shrink-0">
+                                <p class="text-[11px] text-slate-400 uppercase font-medium">Cuota</p>
+                                <p class="text-base font-bold text-slate-800">$${Number(c.valor || 0).toLocaleString('es-CO')}</p>
+                                <p class="text-xs text-slate-400">Día ${c.diaPago || '-'}</p>
                             </div>
                         </div>
-                        
-                        ${c.montoTotal ? `
-                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 mt-2">
-                            <span class="text-xs text-slate-500">Monto Total Deuda: <b class="text-slate-700 text-sm">$${c.montoTotal.toLocaleString()}</b></span>
+
+                        ${(deuda > 0 || c.cuotaActual || c.cuotasTotales) ? `
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1.5 text-xs">
+                            <div class="flex justify-between items-center gap-2 flex-wrap">
+                                <span class="text-slate-500">Deuda actual: <b class="text-slate-800">$${deuda.toLocaleString('es-CO')}</b></span>
+                                <span class="text-indigo-600 font-semibold">
+                                    ${(c.cuotaActual || c.cuotasTotales)
+                                        ? `Cuota ${c.cuotaActual || '-'} / ${c.cuotasTotales || '-'}${faltanCuotas !== null ? ` · Faltan ${faltanCuotas}` : ''}`
+                                        : `${pctDeuda}% abonado`}
+                                </span>
+                            </div>
+                            ${inicial > 0 ? `
+                            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                                <div class="bg-indigo-600 h-full transition-all" style="width: ${pctDeuda}%"></div>
+                            </div>` : ''}
                         </div>
                         ` : ''}
 
-                        <div class="flex justify-between items-center pt-2 border-t border-slate-100 text-xs text-slate-500 mt-3">
-                            <span>Cuota: <b>${c.cuotaActual || '-'}</b> de <b>${c.cuotasTotales || '-'}</b></span>
-                            <div class="flex items-center gap-2">
-                                <button onclick="togglePagado(${c.id})" class="px-3 py-1.5 rounded-lg font-medium text-xs transition ${c.pagado ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'}">
-                                    <i class="fa-solid ${c.pagado ? 'fa-rotate-left' : 'fa-check'} mr-1"></i> ${c.pagado ? 'Desmarcar' : 'Marcar Pagado'}
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${botonPagoHTML}
+                                <button onclick="abrirModalAbono(${c.id})" class="text-emerald-700 hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg font-medium transition cursor-pointer">
+                                    <i class="fa-solid fa-coins mr-1"></i> Abonar
                                 </button>
-                                <button onclick="abrirModal(${c.id})" class="text-slate-400 hover:text-indigo-600 p-1"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="eliminarCredito(${c.id})" class="text-slate-400 hover:text-rose-600 p-1"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="togglePagado(${c.id})" class="px-3 py-1.5 rounded-lg font-medium text-xs transition cursor-pointer ${c.pagado ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100'}">
+                                    <i class="fa-solid ${c.pagado ? 'fa-rotate-left' : 'fa-check'} mr-1"></i> ${c.pagado ? 'Desmarcar' : 'Pagado'}
+                                </button>
+                                <button onclick="copiarResumenCredito(${c.id})" title="Copiar resumen" class="text-slate-400 hover:text-emerald-600 p-1.5 cursor-pointer"><i class="fa-solid fa-share-nodes"></i></button>
+                                <button onclick="abrirModal(${c.id})" title="Editar" class="text-slate-400 hover:text-indigo-600 p-1.5 cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="eliminarCredito(${c.id})" title="Eliminar" class="text-slate-400 hover:text-rose-600 p-1.5 cursor-pointer"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </div>
                     </div>
                 `;
                 contenedor.innerHTML += cardHTML;
             });
-
-            document.getElementById('totalMes').innerText = `$${totalMes.toLocaleString()}`;
-            document.getElementById('totalPendientes').innerText = pendientesCount;
         }
 
         renderizarApp();
