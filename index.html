@@ -164,19 +164,20 @@
                     </select>
                 </div>
 
-                <div id="bloqueResponsable" class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2.5">
+                <!-- Solo visible si es crédito de tercero -->
+                <div id="bloqueTercero" class="hidden bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-2.5">
                     <div>
-                        <label class="block text-xs font-semibold text-amber-900 uppercase mb-1">Quien paga / Responsable (Opcional)</label>
-                        <input type="text" id="responsablePago" placeholder="Ej. Lina Trochez, Lina Suárez u otro tercero" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
+                        <label class="block text-xs font-semibold text-amber-900 uppercase mb-1">Quien paga / Responsable</label>
+                        <input type="text" id="responsablePago" placeholder="Ej. Lina Trochez o Lina Suárez" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
                     </div>
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-[11px] font-semibold text-amber-900 uppercase mb-1">Avisar antes (días)</label>
-                            <input type="number" id="diasAviso" min="1" max="15" value="3" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
+                            <label class="block text-[11px] font-semibold text-amber-900 uppercase mb-1">WhatsApp del tercero</label>
+                            <input type="text" id="whatsappDeudor" placeholder="Ej. 3001234567" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
                         </div>
                         <div>
-                            <label class="block-[11px] font-semibold text-amber-900 uppercase mb-1">WhatsApp (Opcional)</label>
-                            <input type="text" id="whatsappDeudor" placeholder="Ej. 573001234567" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
+                            <label class="block text-[11px] font-semibold text-amber-900 uppercase mb-1">Avisar antes (días)</label>
+                            <input type="number" id="diasAviso" min="1" max="15" value="3" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
                         </div>
                     </div>
                 </div>
@@ -186,9 +187,15 @@
                     <input type="text" id="nombre" required placeholder="Ej. Crédito de Lina o Crédito Móvil" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
                 </div>
 
-                <div>
-                    <label id="labelNumCredito" class="block text-xs font-semibold text-slate-500 uppercase mb-1">No. de Crédito / Referencia (Opcional)</label>
-                    <input type="text" id="numCredito" placeholder="Ej. 5901195500765521" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="labelNumCredito" class="block text-xs font-semibold text-slate-500 uppercase mb-1">No. de Crédito (Opcional)</label>
+                        <input type="text" id="numCredito" placeholder="Ej. 5901195500765521" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tasa / Tipo (Opcional)</label>
+                        <input type="text" id="tasaRef" placeholder="Ej. 1.7% MV o Fija" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
@@ -215,7 +222,7 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cuota Actual / Pagadas</label>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cuotas Pagadas</label>
                         <input type="number" id="cuotaActual" min="0" placeholder="Ej. 25" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
@@ -238,6 +245,25 @@
                     Guardar Crédito
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal Registrar WhatsApp del Tercero -->
+    <div id="modalWhatsApp" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-base">Guardar WhatsApp del Tercero</h3>
+                <button onclick="cerrarModalWhatsApp()" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <p id="waCreditoInfo" class="text-xs text-slate-500"></p>
+            <input type="hidden" id="waCreditoId">
+            <div>
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Número de WhatsApp</label>
+                <input type="text" id="waInputNumero" placeholder="Ej. 3001234567 o 573001234567" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+            </div>
+            <button onclick="guardarYAbrirWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-sm transition cursor-pointer">
+                Guardar y abrir WhatsApp
+            </button>
         </div>
     </div>
 
@@ -330,6 +356,7 @@
                 responsable: "",
                 diasAviso: 3,
                 whatsapp: "",
+                tasaRef: "",
                 nombre: "Crédito Móvil",
                 numCredito: "5901016200680382",
                 valor: 705000,
@@ -349,6 +376,7 @@
                 responsable: "Lina",
                 diasAviso: 3,
                 whatsapp: "",
+                tasaRef: "",
                 nombre: "Crédito de Lina",
                 numCredito: "5901195500765521",
                 valor: 309554,
@@ -368,6 +396,7 @@
                 responsable: "",
                 diasAviso: 3,
                 whatsapp: "",
+                tasaRef: "",
                 nombre: "Compra Cartera casa",
                 numCredito: "5901378900271957",
                 valor: 0,
@@ -387,6 +416,7 @@
                 responsable: "",
                 diasAviso: 3,
                 whatsapp: "",
+                tasaRef: "",
                 nombre: "Crédito de Consumo • 0378",
                 numCredito: "207410250378",
                 valor: 0,
@@ -479,10 +509,10 @@
             const labelNombre = document.getElementById("labelNombre");
             const inputNombre = document.getElementById("nombre");
             const inputNum = document.getElementById("numCredito");
-            const bloqueResp = document.getElementById("bloqueResponsable");
+            const bloqueTercero = document.getElementById("bloqueTercero");
 
-            if (bloqueResp) {
-                bloqueResp.classList.toggle("hidden", tipo !== "tercero" && tipo !== "persona");
+            if (bloqueTercero) {
+                bloqueTercero.classList.toggle("hidden", tipo !== "tercero");
             }
 
             if (tipo === "tercero") {
@@ -521,8 +551,13 @@
             return `https://${limpia}`;
         }
 
-        function limpiarTelefono(tel) {
-            return (tel || "").replace(/\D/g, "");
+        function normalizarTelefonoCO(tel) {
+            const soloDigitos = (tel || "").replace(/\D/g, "");
+            if (!soloDigitos) return "";
+            if (soloDigitos.length === 10 && soloDigitos.startsWith("3")) {
+                return `57${soloDigitos}`;
+            }
+            return soloDigitos;
         }
 
         window.copiarTexto = function (texto, mensaje = "Copiado al portapapeles") {
@@ -549,18 +584,51 @@
             return partes.join(" ");
         }
 
+        function abrirEnlaceWhatsApp(telefono, mensaje) {
+            const url = telefono
+                ? `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`
+                : `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
         window.cobrarTercero = function (id, via = "copiar") {
             const c = creditos.find(item => item.id === id);
             if (!c) return;
             const msg = construirMensajeCobro(c);
             if (via === "whatsapp") {
-                const tel = limpiarTelefono(c.whatsapp);
-                const url = tel
-                    ? `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`
-                    : `https://wa.me/?text=${encodeURIComponent(msg)}`;
-                window.open(url, "_blank", "noopener,noreferrer");
+                const tel = normalizarTelefonoCO(c.whatsapp);
+                if (!tel) {
+                    document.getElementById("waCreditoId").value = c.id;
+                    document.getElementById("waCreditoInfo").innerText = `Crédito: ${c.nombre}${c.responsable ? ` · Responsable: ${c.responsable}` : ""}`;
+                    document.getElementById("waInputNumero").value = "";
+                    document.getElementById("modalWhatsApp").classList.remove("hidden");
+                    document.getElementById("modalWhatsApp").classList.add("flex");
+                    return;
+                }
+                abrirEnlaceWhatsApp(tel, msg);
             } else {
                 window.copiarTexto(msg, "Mensaje de cobro copiado");
+            }
+        };
+
+        window.cerrarModalWhatsApp = function () {
+            document.getElementById("modalWhatsApp").classList.remove("flex");
+            document.getElementById("modalWhatsApp").classList.add("hidden");
+        };
+
+        window.guardarYAbrirWhatsApp = function () {
+            const id = Number(document.getElementById("waCreditoId").value);
+            const tel = normalizarTelefonoCO(document.getElementById("waInputNumero").value);
+            if (!tel) {
+                mostrarToast("Escribe un número válido");
+                return;
+            }
+            const c = creditos.find(item => item.id === id);
+            if (c) {
+                c.whatsapp = tel;
+                guardarEnLocalStorage();
+                window.cerrarModalWhatsApp();
+                abrirEnlaceWhatsApp(tel, construirMensajeCobro(c));
             }
         };
 
@@ -589,6 +657,7 @@
                     document.getElementById("responsablePago").value = cred.responsable || "";
                     document.getElementById("diasAviso").value = cred.diasAviso ?? 3;
                     document.getElementById("whatsappDeudor").value = cred.whatsapp || "";
+                    document.getElementById("tasaRef").value = cred.tasaRef || "";
                     document.getElementById("nombre").value = cred.nombre || "";
                     document.getElementById("numCredito").value = cred.numCredito || "";
                     document.getElementById("valor").value = cred.valor ?? 0;
@@ -618,16 +687,18 @@
         window.guardarCredito = function (e) {
             e.preventDefault();
             const id = document.getElementById("creditoId").value;
+            const tipoVal = document.getElementById("tipoCredito").value || "bancario";
             const montoTotalVal = document.getElementById("montoTotal").value ? Number(document.getElementById("montoTotal").value) : 0;
             const valorInicialVal = document.getElementById("valorInicial").value ? Number(document.getElementById("valorInicial").value) : montoTotalVal;
             const diasAvisoVal = document.getElementById("diasAviso").value ? Math.max(1, Math.min(15, Number(document.getElementById("diasAviso").value))) : 3;
 
             const nuevoCredito = {
                 id: id ? Number(id) : Date.now(),
-                tipo: document.getElementById("tipoCredito").value || "bancario",
-                responsable: document.getElementById("responsablePago").value.trim(),
+                tipo: tipoVal,
+                responsable: tipoVal === "tercero" ? document.getElementById("responsablePago").value.trim() : "",
                 diasAviso: diasAvisoVal,
-                whatsapp: limpiarTelefono(document.getElementById("whatsappDeudor").value),
+                whatsapp: tipoVal === "tercero" ? normalizarTelefonoCO(document.getElementById("whatsappDeudor").value) : "",
+                tasaRef: document.getElementById("tasaRef").value.trim(),
                 nombre: document.getElementById("nombre").value.trim(),
                 numCredito: document.getElementById("numCredito").value.trim(),
                 valor: Number(document.getElementById("valor").value) || 0,
@@ -676,15 +747,18 @@
                     fecha: fechaStr,
                     monto: cred.valor || 0
                 });
-                if (cred.cuotaActual && (!cred.cuotasTotales || Number(cred.cuotaActual) < Number(cred.cuotasTotales))) {
-                    cred.cuotaActual = String(Number(cred.cuotaActual) + 1);
+                if (cred.cuotaActual !== "" && cred.cuotaActual !== undefined) {
+                    const actualNum = Number(cred.cuotaActual);
+                    if (!cred.cuotasTotales || actualNum < Number(cred.cuotasTotales)) {
+                        cred.cuotaActual = String(actualNum + 1);
+                    }
                 }
                 if (cred.montoTotal > 0 && cred.valor > 0) {
                     cred.montoTotal = Math.max(0, cred.montoTotal - cred.valor);
                 }
             } else if (cred.historialPagos.length > 0) {
                 const ultimo = cred.historialPagos.shift();
-                if (cred.cuotaActual && Number(cred.cuotaActual) > 1) {
+                if (cred.cuotaActual !== "" && cred.cuotaActual !== undefined && Number(cred.cuotaActual) > 0) {
                     cred.cuotaActual = String(Number(cred.cuotaActual) - 1);
                 }
                 if (ultimo && ultimo.monto > 0) {
@@ -786,15 +860,16 @@
             const c = creditos.find(item => item.id === id);
             if (!c) return;
             const tipoInfo = CONFIG_TIPOS[c.tipo || "bancario"] || CONFIG_TIPOS.bancario;
-            const faltanCuotas = (c.cuotaActual && c.cuotasTotales)
+            const faltanCuotas = (c.cuotaActual !== "" && c.cuotaActual !== undefined && c.cuotasTotales)
                 ? Math.max(0, Number(c.cuotasTotales) - Number(c.cuotaActual))
                 : null;
             const lineas = [
                 `*${c.nombre}* (${tipoInfo.label})`,
                 c.responsable ? `Responsable: ${c.responsable}` : null,
                 c.numCredito ? `No. Crédito: ${c.numCredito}` : null,
+                c.tasaRef ? `Tasa: ${c.tasaRef}` : null,
                 `Cuota: $${Number(c.valor || 0).toLocaleString("es-CO")} (Día ${c.diaPago || "-"})`,
-                (c.cuotaActual || c.cuotasTotales) ? `Cuotas: ${c.cuotaActual || "-"} de ${c.cuotasTotales || "-"}${faltanCuotas !== null ? ` (Faltan ${faltanCuotas})` : ""}` : null,
+                (c.cuotaActual !== "" || c.cuotasTotales) ? `Pagadas: ${c.cuotaActual || 0} de ${c.cuotasTotales || "-"}${faltanCuotas !== null ? ` · Pendientes: ${faltanCuotas}` : ""}` : null,
                 c.montoTotal ? `Deuda actual: $${Number(c.montoTotal).toLocaleString("es-CO")}` : null,
                 c.linkPago ? `Link de pago: ${c.linkPago}` : null
             ].filter(Boolean);
@@ -917,6 +992,7 @@
                     (c.nombre || "").toLowerCase().includes(textoBusqueda) ||
                     (c.responsable || "").toLowerCase().includes(textoBusqueda) ||
                     (c.numCredito || "").toLowerCase().includes(textoBusqueda) ||
+                    (c.tasaRef || "").toLowerCase().includes(textoBusqueda) ||
                     (c.notas || "").toLowerCase().includes(textoBusqueda) ||
                     CONFIG_TIPOS[tipoKey].label.toLowerCase().includes(textoBusqueda)
                 );
@@ -950,9 +1026,9 @@
                 const pctDeuda = inicial > 0 ? Math.max(0, Math.min(100, Math.round(((inicial - deuda) / inicial) * 100))) : 0;
                 const urlPago = normalizarURL(c.linkPago);
 
-                const faltanCuotas = (c.cuotaActual && c.cuotasTotales)
-                    ? Math.max(0, Number(c.cuotasTotales) - Number(c.cuotaActual))
-                    : null;
+                const tieneCuotas = c.cuotaActual !== "" && c.cuotaActual !== undefined && c.cuotasTotales;
+                const cuotasPagadasNum = tieneCuotas ? Number(c.cuotaActual) : null;
+                const cuotasPendientesNum = tieneCuotas ? Math.max(0, Number(c.cuotasTotales) - cuotasPagadasNum) : null;
 
                 let alertaClase = "bg-emerald-50 text-emerald-700 border-emerald-100";
                 let textoAlerta = `Faltan ${dias} días`;
@@ -972,7 +1048,7 @@
                     iconoAlerta = "fa-clock text-amber-500";
                 }
 
-                const badgeCobro = (!c.pagado && (tipoKey === "tercero" || tipoKey === "persona") && dias <= margenCobro)
+                const badgeCobro = (!c.pagado && tipoKey === "tercero" && dias <= margenCobro)
                     ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1"><i class="fa-solid fa-bell"></i> Cobrar ya (${margenCobro}d previos)</span>`
                     : "";
 
@@ -994,12 +1070,12 @@
                            </a>`
                         : "");
 
-                const botonesCobroHTML = (tipoKey === "tercero" || tipoKey === "persona")
+                const botonesCobroHTML = tipoKey === "tercero"
                     ? `<button onclick="cobrarTercero(${c.id}, 'copiar')" title="Copiar mensaje de cobro" class="inline-flex items-center gap-1 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition cursor-pointer">
                            <i class="fa-regular fa-comment-dots"></i> Cobrar
                        </button>
-                       <button onclick="cobrarTercero(${c.id}, 'whatsapp')" title="Enviar cobro por WhatsApp" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition cursor-pointer">
-                           <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                       <button onclick="cobrarTercero(${c.id}, 'whatsapp')" title="${c.whatsapp ? `WhatsApp: ${c.whatsapp}` : 'Agregar y abrir WhatsApp'}" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition cursor-pointer">
+                           <i class="fa-brands fa-whatsapp"></i> ${c.whatsapp ? "WhatsApp" : "+ WhatsApp"}
                        </button>`
                     : "";
 
@@ -1014,11 +1090,12 @@
                                     <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border ${alertaClase} inline-flex items-center gap-1">
                                         <i class="fa-solid ${iconoAlerta}"></i> ${textoAlerta}
                                     </span>
+                                    ${c.tasaRef ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Tasa: ${c.tasaRef}</span>` : ""}
                                     ${badgeCobro}
                                     ${badgeCompletar}
                                 </div>
                                 <h3 class="font-bold text-slate-800 text-base">${c.nombre || ""}</h3>
-                                ${c.responsable ? `<p class="text-xs text-amber-800 font-medium mt-0.5"><i class="fa-solid fa-user-check mr-1"></i>Paga / Responsable: <b>${c.responsable}</b> (aviso ${margenCobro}d antes)</p>` : ""}
+                                ${c.responsable ? `<p class="text-xs text-amber-800 font-medium mt-0.5"><i class="fa-solid fa-user-check mr-1"></i>Paga / Responsable: <b>${c.responsable}</b>${c.whatsapp ? ` · WA: ${c.whatsapp}` : ""} (aviso ${margenCobro}d antes)</p>` : ""}
                                 ${c.numCredito ? `
                                 <p class="text-xs text-indigo-600 font-medium mt-0.5 flex items-center gap-1.5 flex-wrap">
                                     <span><i class="fa-solid fa-hashtag mr-1"></i>No. Crédito: ${c.numCredito}</span>
@@ -1034,14 +1111,14 @@
                             </div>
                         </div>
 
-                        ${(deuda > 0 || c.cuotaActual || c.cuotasTotales) ? `
+                        ${(deuda > 0 || tieneCuotas || c.cuotasTotales) ? `
                         <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1.5 text-xs">
                             <div class="flex justify-between items-center gap-2 flex-wrap">
                                 <span class="text-slate-500">Deuda actual: <b class="text-slate-800">$${deuda.toLocaleString("es-CO")}</b></span>
                                 <span class="text-indigo-600 font-semibold">
-                                    ${(c.cuotaActual || c.cuotasTotales)
-                                        ? `Cuota ${c.cuotaActual || "-"} / ${c.cuotasTotales || "-"}${faltanCuotas !== null ? ` · Faltan ${faltanCuotas}` : ""}`
-                                        : `${pctDeuda}% abonado`}
+                                    ${tieneCuotas
+                                        ? `Pagadas: ${cuotasPagadasNum} / ${c.cuotasTotales} · Pendientes: ${cuotasPendientesNum}`
+                                        : (c.cuotasTotales ? `Total cuotas: ${c.cuotasTotales}` : `${pctDeuda}% abonado`)}
                                 </span>
                             </div>
                             ${inicial > 0 ? `
